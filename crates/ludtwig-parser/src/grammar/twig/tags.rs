@@ -329,7 +329,8 @@ fn parse_twig_macro(
         parser,
         |p| p.at_set(&[T!["%}"], T!["-%}"], T!["~%}"], T![")"]]),
         |p| {
-            parse_twig_function_argument(p);
+            // Macro definitions only accept `=` for default values.
+            parse_twig_function_argument(p, false);
             if p.at(T![","]) {
                 p.bump();
             } else if !p.at_set(&[T!["%}"], T!["-%}"], T!["~%}"], T![")"]]) {
@@ -597,7 +598,7 @@ fn parse_twig_apply(
                 parser,
                 |p| p.at_set(&[T!["%}"], T!["-%}"], T!["~%}"], T![")"]]),
                 |p| {
-                    parse_twig_function_argument(p);
+                    parse_twig_function_argument(p, true);
                     if p.at(T![","]) {
                         p.bump();
                     } else if !p.at_set(&[T!["%}"], T!["-%}"], T!["~%}"], T![")"]]) {
