@@ -276,7 +276,7 @@ pub(crate) fn parse_twig_filter(
             parser,
             |p| p.at(T![")"]),
             |p| {
-                parse_twig_function_argument(p);
+                parse_twig_function_argument(p, true);
                 if p.at(T![","]) {
                     p.bump();
                 } else if !p.at(T![")"]) {
@@ -398,7 +398,7 @@ pub(crate) fn parse_twig_function(
         parser,
         |p| p.at(T![")"]),
         |p| {
-            parse_twig_function_argument(p);
+            parse_twig_function_argument(p, true);
             if p.at(T![","]) {
                 p.bump();
             } else if !p.at(T![")"]) {
@@ -458,14 +458,26 @@ pub(crate) fn parse_twig_arrow_function(
     parser.complete(outer, SyntaxKind::TWIG_ARROW_FUNCTION)
 }
 
-pub(crate) fn parse_twig_function_argument(parser: &mut Parser) -> Option<CompletedMarker> {
-    // must be specific here with word followed by equal, because otherwise it could
-    // be a normal variable or another function call or something else..
-    if parser.at_following(&[T![word], T!["="]]) {
+pub(crate) fn parse_twig_function_argument(
+    parser: &mut Parser,
+    allow_colon: bool,
+) -> Option<CompletedMarker> {
+    let has_separator = match parser.peek_next_non_trivia_kind() {
+        Some(T!["="]) => true,
+        Some(T![":"]) => allow_colon,
+        _ => false,
+    };
+    // Names like `from` in `convert_encoding(from: ...)` are lexed as keywords.
+    if has_separator
+        && !parser.at_set(&[T!["true"], T!["false"], T!["null"], T!["none"]])
+        && TWIG_NAME_REGEX.is_match(parser.peek_token()?.text)
+    {
         let named_arg_m = parser.start();
-        parser.bump();
-        parser.expect(T!["="], TWIG_EXPRESSION_RECOVERY_SET);
-        parse_twig_expression(parser);
+        parser.bump_as(SyntaxKind::TK_WORD);
+        parser.bump(); // separator
+        if parse_twig_expression(parser).is_none() {
+            parser.add_error(ParseErrorBuilder::new("twig expression"));
+        }
         Some(parser.complete(named_arg_m, SyntaxKind::TWIG_NAMED_ARGUMENT))
     } else {
         parse_twig_expression(parser)
@@ -1981,6 +1993,47 @@ mod tests {
                     TK_WHITESPACE@16..17 " "
                     TK_CLOSE_CURLY_CURLY@17..19 "}}""#]],
         );
+    }
+
+    #[test]
+    fn parse_twig_colon_named_arguments() {
+        use crate::syntax::untyped::SyntaxKind;
+
+        for (input, expected) in [
+            (
+                "{% for i in range(low: 1, high: 10, step: 2) %}{{ i }}{% endfor %}",
+                3,
+            ),
+            ("{{ data|convert_encoding(from: 'latin1', to='UTF-8') }}", 2),
+            ("{{ obj.method(a ? b : c, key :items[1:2]) }}", 1),
+            (
+                "{% apply number_format(decimal_point: '.') %}1{% endapply %}",
+                1,
+            ),
+        ] {
+            let (root, errors) = crate::parse(input).split();
+            assert!(errors.is_empty(), "{input}: {errors:?}");
+            assert_eq!(root.to_string(), input);
+            let named = root
+                .descendants()
+                .filter(|node| node.kind() == SyntaxKind::TWIG_NAMED_ARGUMENT)
+                .count();
+            assert_eq!(named, expected, "{input}");
+        }
+    }
+
+    #[test]
+    fn reject_invalid_colon_named_arguments() {
+        for input in [
+            "{{ foo(name:) }}",
+            "{{ foo(1: 2) }}",
+            "{{ foo(false: 2) }}",
+            "{% macro foo(name: 1) %}{% endmacro %}",
+        ] {
+            let parse = crate::parse(input);
+            assert!(!parse.errors.is_empty(), "{input}");
+            assert_eq!(parse.green_node.to_string(), input);
+        }
     }
 
     #[test]

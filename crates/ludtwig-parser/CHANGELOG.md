@@ -1,5 +1,7 @@
 # NEXT-VERSION
 
+- [#209](https://github.com/MalteJanz/ludtwig/issues/209) Parse Twig 3.12 named arguments with `:` as well as `=`.
+
 
 # v0.12.0
 
