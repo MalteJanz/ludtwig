@@ -1,5 +1,7 @@
 # NEXT-VERSION
 
+- [#57](https://github.com/MalteJanz/ludtwig/issues/57) Added the opt-in `twig-prefer-shopware-include` rule.
+  Enable it in `active-rules` to suggest `sw_include` and fix Twig `include` tags in Shopware templates.
 
 # v0.15.0
 

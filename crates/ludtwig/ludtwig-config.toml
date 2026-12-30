@@ -45,6 +45,8 @@ active-rules = [
     "twig-use-is-same-as",
     "twig-use-is-not-same-as",
     "twig-prefer-shopware-extends",
+    # Uncomment the next line to prefer sw_include in Shopware templates.
+    # "twig-prefer-shopware-include",
     "twig-block-duplicate",
     "twig-json-encode-escape-js",
     "html-duplicate-id",

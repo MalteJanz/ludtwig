@@ -15,6 +15,7 @@ use crate::check::rules::twig_logic_and::RuleTwigLogicAnd;
 use crate::check::rules::twig_logic_or::RuleTwigLogicOr;
 use crate::check::rules::twig_no_break::RuleTwigNoBreak;
 use crate::check::rules::twig_prefer_shopware_extends::RuleTwigPreferShopwareExtends;
+use crate::check::rules::twig_prefer_shopware_include::RuleTwigPreferShopwareInclude;
 use crate::check::rules::twig_string_quotation::RuleTwigStringQuotation;
 use crate::check::rules::twig_use_is_not_same_as::RuleTwigUseIsNotSameAs;
 use crate::check::rules::twig_use_is_same_as::RuleTwigUseIsSameAs;
@@ -42,6 +43,7 @@ mod twig_logic_and;
 mod twig_logic_or;
 mod twig_no_break;
 mod twig_prefer_shopware_extends;
+mod twig_prefer_shopware_include;
 mod twig_string_quotation;
 mod twig_use_is_not_same_as;
 mod twig_use_is_same_as;
@@ -66,6 +68,7 @@ pub static RULE_DEFINITIONS: &[&'static dyn Rule] = &[
     &RuleHtmlStringQuotation,
     &RuleTwigHashKeyNoQuotes,
     &RuleTwigPreferShopwareExtends,
+    &RuleTwigPreferShopwareInclude,
     &RuleTwigUseIsSameAs,
     &RuleTwigUseIsNotSameAs,
     &RuleTwigBlockDuplicate,
