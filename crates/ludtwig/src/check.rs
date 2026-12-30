@@ -29,6 +29,8 @@ pub fn run_rules(file_context: &FileContext) -> Vec<CheckResult> {
         traversal_ctx: TreeTraversalContext {
             inside_trivia_sensitive_node: false,
         },
+        source_text: &file_context.source_code,
+        include_offsets: std::cell::OnceCell::new(),
         uncertain_trivia_ranges: rules::html_tag_fragments::uncertain_trivia_ranges(
             &file_context.tree_root,
         ),

@@ -147,15 +147,15 @@ pub struct TreeTraversalContext {
 }
 
 #[derive(Debug)]
-pub struct RuleRunContext {
-    // file_id
-    // source_text
+pub struct RuleRunContext<'a> {
+    pub(super) source_text: &'a str,
     pub(super) cli_data: Arc<CliSharedData>,
     pub(super) traversal_ctx: TreeTraversalContext,
+    pub(super) include_offsets: std::cell::OnceCell<Vec<usize>>,
     pub(super) uncertain_trivia_ranges: Vec<TextRange>,
 }
 
-impl RuleRunContext {
+impl RuleRunContext<'_> {
     pub fn config(&self) -> &Config {
         &self.cli_data.config
     }
